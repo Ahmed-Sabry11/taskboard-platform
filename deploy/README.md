@@ -10,12 +10,12 @@ deploy/
 │   ├── base/                Manifests shared by all environments
 │   └── overlays/
 │       ├── local/           kind: in-cluster PostgreSQL, NodePort access
-│       └── aws/             EKS: ECR images, RDS, Ingress (planned, Milestone 5)
+│       └── aws/             EKS: ECR images, in-cluster PostgreSQL on EBS, ALB Ingress
 ├── argocd/
-│   ├── install/             ArgoCD itself, pinned version (local cluster)
+│   ├── install/             ArgoCD itself, pinned version
 │   ├── root/                Root application per environment, applied once by hand
-│   └── apps/local/          Applications and projects that the root application creates
-├── platform/                Cluster add-ons with pinned chart versions (planned, Milestone 5)
+│   └── apps/local, apps/aws Applications and projects that the root application creates
+├── platform/                Cluster add-ons that are not charts (EBS storage class)
 ├── monitoring/
 │   ├── stack/               Settings for the Prometheus and Grafana chart
 │   └── taskboard/           What to scrape, alert rules, and the dashboard for TaskBoard
@@ -25,16 +25,16 @@ deploy/
 | Path | State |
 |---|---|
 | `apps/taskboard/base`, `overlays/local`, `local` | In use. See [docs/kubernetes-local.md](../docs/kubernetes-local.md). |
-| `argocd` | In use on the local cluster. See [docs/gitops-local.md](../docs/gitops-local.md). |
-| `monitoring` | In use on the local cluster. See [docs/observability.md](../docs/observability.md). |
-| `overlays/aws`, `platform` | Not created yet |
+| `argocd` | In use on both clusters. See [docs/gitops-local.md](../docs/gitops-local.md) and [docs/gitops-aws.md](../docs/gitops-aws.md). |
+| `monitoring` | In use on both clusters. See [docs/observability.md](../docs/observability.md). |
+| `overlays/aws`, `platform` | Used on EKS during the AWS sessions. See [docs/gitops-aws.md](../docs/gitops-aws.md). |
 
 ## Rules
 
 - **Git is the source of truth.** On AWS nobody runs `kubectl apply`. A change is deployed by merging it to `main`.
 - **The base never names an environment.** Anything that differs between local and AWS belongs in an overlay.
-- **No Secret manifests.** Locally the Secret is created with `kubectl` from the git-ignored `secrets.env`. On AWS it comes from AWS Secrets Manager through External Secrets. Git holds references only.
-- **Image tags in `overlays/aws` are written by CI.** Do not edit them by hand.
+- **No Secret manifests.** On both clusters the Secrets are created once with `kubectl`, from the git-ignored `secrets.env`. Git holds references only.
+- **Image tags in `overlays/aws` are Git commits.** `scripts/push-images.ps1` builds and pushes the images, and the new tag is merged through a pull request like any other change.
 - **Pin versions.** Third-party charts are referenced by exact version.
 
 Render an overlay to see exactly what would be applied:

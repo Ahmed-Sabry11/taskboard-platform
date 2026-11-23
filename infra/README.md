@@ -2,7 +2,7 @@
 
 Everything that exists in AWS is defined here. Nothing is created by hand in the console.
 
-**Status:** code complete, validated, and plan-tested against a mocked provider. Not yet applied to an AWS account.
+**Status:** applied to an AWS account in two work sessions (12 and 13 October 2026), and destroyed after each. The measurements are in [docs/evaluation/results.md](../docs/evaluation/results.md). Every pull request also validates the code and runs plan tests against a mocked provider.
 
 Design, costs, and step-by-step commands are in [docs/infrastructure.md](../docs/infrastructure.md). Read its cost section before running `terraform apply`.
 
